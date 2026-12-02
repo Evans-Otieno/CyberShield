@@ -1,46 +1,35 @@
 from flask import Flask, render_template, jsonify
-from datetime import datetime
-import os
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder=".")
 
-app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY", "change-this-before-deployment"
-)
-
-# Temporary security monitoring data
 security_events = [
     {
         "id": 1,
-        "event": "Failed login attempt",
-        "ip": "192.168.1.105",
+        "event": "Failed Login Attempt",
         "severity": "High",
-        "status": "Investigating",
-        "time": "10:45 AM"
+        "source": "192.168.1.10",
+        "status": "Investigating"
     },
     {
         "id": 2,
-        "event": "Suspicious IP activity",
-        "ip": "203.0.113.45",
-        "severity": "Critical",
-        "status": "Open",
-        "time": "10:32 AM"
+        "event": "Suspicious Network Traffic",
+        "severity": "Medium",
+        "source": "192.168.1.15",
+        "status": "Monitoring"
     },
     {
         "id": 3,
-        "event": "Successful administrator login",
-        "ip": "192.168.1.10",
+        "event": "Successful Admin Login",
         "severity": "Low",
-        "status": "Resolved",
-        "time": "09:58 AM"
+        "source": "192.168.1.20",
+        "status": "Resolved"
     },
     {
         "id": 4,
-        "event": "Multiple failed login attempts",
-        "ip": "198.51.100.22",
+        "event": "Malware Detection",
         "severity": "Critical",
-        "status": "Open",
-        "time": "09:40 AM"
+        "source": "192.168.1.25",
+        "status": "Investigating"
     }
 ]
 
@@ -48,16 +37,19 @@ security_events = [
 @app.route("/")
 def home():
     return render_template(
-        "index.html",
-        events=security_events,
+        "templates-index.html",
         total_events=len(security_events),
-        critical_threats=sum(
+        critical_events=sum(
             1 for event in security_events
             if event["severity"] == "Critical"
         ),
-        open_incidents=sum(
+        high_events=sum(
             1 for event in security_events
-            if event["status"] == "Open"
+            if event["severity"] == "High"
+        ),
+        resolved_events=sum(
+            1 for event in security_events
+            if event["status"] == "Resolved"
         )
     )
 
@@ -69,11 +61,7 @@ def get_events():
 
 @app.route("/health")
 def health():
-    return jsonify({
-        "status": "online",
-        "application": "CyberShield",
-        "timestamp": datetime.now().isoformat()
-    })
+    return jsonify({"status": "CyberShield is running"})
 
 
 if __name__ == "__main__":
