@@ -1,40 +1,37 @@
+async function loadEvents() {
+    try {
+        const response = await fetch("/api/events");
+        const events = await response.json();
+
+        const tableBody = document.getElementById("eventsTable");
+
+        if (!tableBody) return;
+
+        tableBody.innerHTML = "";
+
+        events.forEach(event => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${event.id}</td>
+                <td>${event.event}</td>
+                <td>
+                    <span class="severity ${event.severity.toLowerCase()}">
+                        ${event.severity}
+                    </span>
+                </td>
+                <td>${event.source}</td>
+                <td>${event.status}</td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Unable to load security events:", error);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-
-    console.log("CyberShield Dashboard initialized.");
-
-    // Load security events from Flask API
-    async function loadSecurityEvents() {
-        try {
-            const response = await fetch("/api/events");
-
-            if (!response.ok) {
-                throw new Error("Unable to retrieve security events.");
-            }
-
-            const events = await response.json();
-
-            console.log("Security events loaded:", events);
-
-        } catch (error) {
-            console.error("Dashboard error:", error);
-        }
-    }
-
-    loadSecurityEvents();
-
-    // Update dashboard connection status
-    async function checkSystemHealth() {
-        try {
-            const response = await fetch("/health");
-            const health = await response.json();
-
-            console.log("System health:", health.status);
-
-        } catch (error) {
-            console.error("System health check failed:", error);
-        }
-    }
-
-    checkSystemHealth();
-
+    loadEvents();
 });
