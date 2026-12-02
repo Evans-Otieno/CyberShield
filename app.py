@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, send_from_directory
 
 app = Flask(__name__, template_folder=".")
 
@@ -52,6 +52,16 @@ def home():
             if event["status"] == "Resolved"
         )
     )
+
+
+@app.route("/static-css-style.css")
+def stylesheet():
+    return send_from_directory(app.root_path, "static-css-style.css")
+
+
+@app.route("/static-js-dashboard.js")
+def javascript():
+    return send_from_directory(app.root_path, "static-js-dashboard.js")
 
 
 @app.route("/api/events")
