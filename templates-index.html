@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield | Security Operations Center</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="brand">
+        <span class="brand-icon">🛡️</span>
+        <h2>CyberShield</h2>
+    </div>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/" class="menu-item active">▦ Dashboard</a>
+    <a href="#events" class="menu-item">◈ Security Events</a>
+    <a href="#threats" class="menu-item">⚠ Threat Detection</a>
+    <a href="#incidents" class="menu-item">◉ Incidents</a>
+    <a href="#reports" class="menu-item">▤ Reports</a>
+
+    <div class="sidebar-bottom">
+        <div class="system-status">
+            <span class="status-dot"></span>
+            System Online
+        </div>
+        <p>CyberShield v1.0</p>
+    </div>
+</div>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h1>Security Overview</h1>
+            <p>Welcome to your Security Operations Center</p>
+        </div>
+
+        <div class="topbar-right">
+            <span class="live-indicator">● LIVE MONITORING</span>
+            <div class="profile">EO</div>
+        </div>
+    </header>
+
+    <section class="welcome-banner">
+        <div>
+            <p class="banner-tag">SECURITY OPERATIONS CENTER</p>
+            <h2>Stay Ahead of Cyber Threats</h2>
+            <p>Monitor security activities, detect suspicious behaviour and manage incidents.</p>
+        </div>
+        <div class="shield-art">🛡️</div>
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <p>Total Events</p>
+            <h2>{{ total_events }}</h2>
+            <span>Recorded security events</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon red">⚠</div>
+            <p>Critical Threats</p>
+            <h2>{{ critical_threats }}</h2>
+            <span>Require investigation</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">◉</div>
+            <p>Open Incidents</p>
+            <h2>{{ open_incidents }}</h2>
+            <span>Awaiting resolution</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <p>System Status</p>
+            <h2>Online</h2>
+            <span>Monitoring service active</span>
+        </div>
+
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel chart-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Security Activity</h3>
+                    <p>Overview of detected threats</p>
+                </div>
+                <span class="chart-label">OVERVIEW</span>
+            </div>
+            <canvas id="securityChart"></canvas>
+        </div>
+
+        <div class="panel threat-panel" id="threats">
+            <h3>Threat Summary</h3>
+            <p>Current threat levels</p>
+
+            <div class="threat-row">
+                <span class="threat-dot critical"></span>
+                Critical
+                <strong>{{ critical_threats }}</strong>
+            </div>
+
+            <div class="threat-row">
+                <span class="threat-dot high"></span>
+                High
+                <strong>{{ events|selectattr('severity', 'equalto', 'High')|list|length }}</strong>
+            </div>
+
+            <div class="threat-row">
+                <span class="threat-dot low"></span>
+                Low
+                <strong>{{ events|selectattr('severity', 'equalto', 'Low')|list|length }}</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel events-panel" id="events">
+        <div class="panel-heading">
+            <div>
+                <h3>Recent Security Events</h3>
+                <p>Latest recorded security activities</p>
+            </div>
+            <span class="event-count">{{ total_events }} Events</span>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>EVENT</th>
+                        <th>IP ADDRESS</th>
+                        <th>SEVERITY</th>
+                        <th>TIME</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td>{{ event.event }}</td>
+                        <td>{{ event.ip }}</td>
+                        <td>
+                            <span class="severity {{ event.severity|lower }}">
+                                {{ event.severity }}
+                            </span>
+                        </td>
+                        <td>{{ event.time }}</td>
+                        <td>{{ event.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p>CyberShield © 2026 | Cybersecurity Monitoring Platform</p>
+        <p>Developed for educational and portfolio purposes</p>
+    </footer>
+
+</main>
+
+<script>
+const chartElement = document.getElementById('securityChart');
+
+new Chart(chartElement, {
+    type: 'bar',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Security Events',
+            data: [12, 19, 8, 15, 24, 11, 17],
+            backgroundColor: '#3185e8',
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: '#253247'
+                },
+                ticks: {
+                    color: '#a8b4c7'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    color: '#a8b4c7'
+                }
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
