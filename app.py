@@ -70,10 +70,10 @@ def home():
         )
     )
 
-
 @app.route("/static-css-style.css")
 def stylesheet():
-    return app.send_static_file("static-css-style.css")
+    from flask import send_from_directory
+    return send_from_directory(app.root_path, "static-css-style.css")
 
 
 @app.route("/static-js-dashboard.js")
